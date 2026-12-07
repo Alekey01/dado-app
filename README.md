@@ -1,7 +1,16 @@
 # Dado · app del celular
 
 PWA para elegir el modo de juego del [dado e-paper del nRF54L15 TAG](https://github.com/Alekey01/epaper-dado-nrf54l15)
-por Bluetooth: **Tranquilo**, **Normal** o **Alocado**. El dado lo guarda y vale desde el siguiente tiro.
+por Bluetooth. El modo decide qué tan seguido el dado te engaña: forma un número y al final lo
+cambia por el resultado.
+
+| Modo | Amagos |
+|---|---|
+| Tranquilo | Nunca: el número sale directo |
+| Normal | Uno cada 5 a 8 tiros |
+| Alocado | Uno cada 1 a 3 tiros (a veces con dos números falsos) |
+
+El dado guarda el modo y vale desde el siguiente tiro.
 
 **https://alekey01.github.io/dado-app/**
 
