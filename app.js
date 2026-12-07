@@ -253,7 +253,8 @@ async function alConectar() {
     if (!dispositivo) {
       ponerEstado('buscando', 'Elige el dado en la lista…');
       dispositivo = await navigator.bluetooth.requestDevice({
-        filters: [{ services: [SERVICIO] }, { namePrefix: 'Dado' }],
+        // «nrf_tag_dado» desde la 1.1.1; «Dado» en las anteriores.
+        filters: [{ services: [SERVICIO] }, { namePrefix: 'nrf_tag_dado' }, { namePrefix: 'Dado' }],
         optionalServices: [SERVICIO, SMP.SERVICIO],
       });
       dispositivo.addEventListener('gattserverdisconnected', alDesconectarse);

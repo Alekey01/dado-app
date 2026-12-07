@@ -1,7 +1,7 @@
 {
-  "version": "1.1.0",
-  "archivo": "dado-1.1.0.bin",
-  "tamano": 213908,
-  "sha256": "252d60fe8fe84f57c89a642e5da68c95f60b28aa5d710a78c47a4259060eda25",
-  "notas": "Modo canicas: inclínalo y los puntos ruedan"
+  "version": "1.1.1",
+  "archivo": "dado-1.1.1.bin",
+  "tamano": 213916,
+  "sha256": "8a57ae576db38752692ee70a2002e3a9bc1151db4a4c8048d862b42a4576af4c",
+  "notas": "Nombre Bluetooth: nrf_tag_dado"
 }

@@ -18,7 +18,7 @@ El dado guarda el modo y vale desde el siguiente tiro.
 
 ## Cómo habla con el dado
 
-El dado anuncia como «Dado». Servicio `c93e0001-d7b1-4ab6-9b5c-623fa53b3381`, característica
+El dado anuncia como «nrf_tag_dado» (antes de la 1.1.1, «Dado»). Servicio `c93e0001-d7b1-4ab6-9b5c-623fa53b3381`, característica
 `c93e0002-d7b1-4ab6-9b5c-623fa53b3381`: 1 byte (1 normal, 2 alocado, 3 canicas), lectura y
 escritura sin emparejar. Firmware: `src/ble.c` del repo del dado.
 
