@@ -1,7 +1,7 @@
 {
-  "version": "1.1.1",
-  "archivo": "dado-1.1.1.bin",
-  "tamano": 213916,
-  "sha256": "8a57ae576db38752692ee70a2002e3a9bc1151db4a4c8048d862b42a4576af4c",
-  "notas": "Nombre Bluetooth: nrf_tag_dado"
+  "version": "1.1.2",
+  "archivo": "dado-1.1.2.bin",
+  "tamano": 214312,
+  "sha256": "7609f7f36c402fb08b16bc65f4844fb38cee9977765914ab740a913930208315",
+  "notas": "Canicas sin pegarse; al dejarlo plano regresan al número"
 }

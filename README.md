@@ -7,7 +7,7 @@ por Bluetooth. El dado muestra el ícono del modo (los mismos de la app) a la iz
 |---|---|---|
 | Normal | Dado normal | El número sale directo |
 | Alocado | Tiros engañosos | Las bolitas van más rápido y el número cambia una vez cada 1 a 3 tiros (a veces con dos números falsos) |
-| Canicas | Inclínalo y los puntos ruedan | Al inclinarlo, los puntos del número ruedan como canicas viscosas; quedan donde se detienen |
+| Canicas | Inclínalo y los puntos ruedan | Al inclinarlo, los puntos del número ruedan y chocan como canicas; al dejarlo plano regresan a formar el número |
 
 El dado guarda el modo y vale desde el siguiente tiro.
 

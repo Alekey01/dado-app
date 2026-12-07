@@ -129,25 +129,50 @@ h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line
 .modo[aria-pressed="true"] .marca { opacity: 1; }
 .modo.enviando { border-style: dashed; border-color: var(--tinta); }
 
+/* Firmware: escondido tras el engrane del encabezado. */
+.ajustes {
+  position: relative;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tenue);
+  cursor: pointer;
+}
+.ajustes[hidden] { display: none; }
+.ajustes[aria-expanded="true"] { color: var(--tinta); background: var(--tarjeta); }
+.aviso-punto {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tinta);
+  border: 2px solid var(--papel);
+}
+.aviso-punto[hidden] { display: none; }
 .firmware {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
+  gap: 10px;
+  padding: 12px 14px;
   border-radius: var(--radio);
   background: var(--tarjeta);
   border: 1px solid var(--linea);
 }
 .firmware[hidden] { display: none; }
-.fw-fila { display: flex; align-items: center; gap: 12px; }
-.fw-texto { display: flex; flex-direction: column; gap: 2px; }
-.fw-titulo { font-weight: 700; font-size: 16px; }
 .fw-detalle { font-size: 14px; color: var(--tenue); }
 .fw-detalle.error { color: var(--error); }
-.barra { height: 8px; border-radius: 4px; background: var(--linea); overflow: hidden; }
+.barra { height: 6px; border-radius: 3px; background: var(--linea); overflow: hidden; }
 .barra[hidden], .boton[hidden] { display: none; }
 #fw-avance { height: 100%; width: 0; background: var(--tinta); transition: width 0.2s; }
 
+.nota[hidden] { display: none; }
 .nota { margin: 0; text-align: center; font-size: 14px; color: var(--tenue); }
 .nota.error { color: var(--error); }
 

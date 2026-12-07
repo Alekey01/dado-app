@@ -12,9 +12,10 @@ const estadoTexto = $('#estado-texto');
 const conectar = $('#conectar');
 const conectarTexto = conectar.querySelector('span');
 const nota = $('#nota');
-const NOTA = nota.textContent;
 const modos = [...document.querySelectorAll('.modo')];
 const fw = {
+  engrane: $('#ajustes'),
+  punto: $('#ajustes-punto'),
   seccion: $('#firmware'),
   detalle: $('#fw-detalle'),
   barra: $('#fw-barra'),
@@ -36,8 +37,10 @@ function ponerEstado(cual, texto) {
   estadoTexto.textContent = texto;
 }
 
+// Solo para avisos (errores): sin texto, no se ve.
 function ponerNota(texto, error = false) {
-  nota.textContent = texto || NOTA;
+  nota.hidden = !texto;
+  nota.textContent = texto || '';
   nota.classList.toggle('error', error);
 }
 
@@ -121,12 +124,25 @@ async function versionDelDado() {
   return activa ? { version: activa.version, confirmada: !!activa.confirmed } : null;
 }
 
+// El panel del firmware se abre y cierra con el engrane; abierto a la fuerza al actualizar.
+function abrirFirmware(si) {
+  fw.seccion.hidden = !si;
+  fw.engrane.setAttribute('aria-expanded', String(si));
+}
+
+function ocultarFirmware() {
+  abrirFirmware(false);
+  fw.engrane.hidden = true;
+  fw.punto.hidden = true;
+}
+
 async function revisarFirmware() {
-  fw.seccion.hidden = false;
+  fw.engrane.hidden = false;
+  fw.punto.hidden = true;
   fw.boton.hidden = true;
   fwAvance(null);
   if (!smp) {
-    fwDetalle('Este dado todavía no se actualiza desde la app: necesita cargarse una vez por cable.');
+    fwDetalle('Este dado se actualiza una vez por cable.');
     return;
   }
   try {
@@ -135,11 +151,12 @@ async function revisarFirmware() {
     publicado = pub;
     const actual = dado ? dado.version : '?';
     if (pub && dado && compararVersion(pub.version, actual) > 0) {
-      fwDetalle(`Versión ${actual}. Hay una nueva: ${pub.version}${pub.notas ? ` · ${pub.notas}` : ''}`);
+      fwDetalle(`Versión ${actual}`);
       fw.botonTexto.textContent = `Actualizar a ${pub.version}`;
       fw.boton.hidden = false;
+      fw.punto.hidden = false;
     } else {
-      fwDetalle(`Versión ${actual}: al día`);
+      fwDetalle(`Versión ${actual}`);
     }
   } catch (e) {
     console.error(e);
@@ -153,7 +170,9 @@ async function actualizar() {
   if (!smp || !publicado || ocupado) return;
   const pub = publicado;
   ocupado = actualizando = true;
+  abrirFirmware(true);
   fw.boton.hidden = true;
+  fw.punto.hidden = true;
   habilitar(false);
   conectar.disabled = true;
   try {
@@ -207,13 +226,13 @@ async function actualizar() {
     }
     if (!dado.confirmada) throw new Error('El dado no confirmó la versión nueva');
     fwAvance(null);
-    fwDetalle(`Listo: versión ${dado.version}`);
-    ponerNota('El dado se actualizó.');
+    fwDetalle(`Versión ${dado.version}`);
   } catch (e) {
     console.error(e);
     fwAvance(null);
     fwDetalle(`No se pudo actualizar: ${e.message}. El dado sigue con su versión anterior.`, true);
     fw.boton.hidden = !smp;
+    fw.punto.hidden = !smp;
   } finally {
     ocupado = actualizando = false;
     conectar.disabled = false;
@@ -243,7 +262,7 @@ async function alConectar() {
     dispositivo = null;
     d.gatt.disconnect();
     marcar(-1);
-    fw.seccion.hidden = true;
+    ocultarFirmware();
     ponerEstado('', 'Sin conectar');
     return;
   }
@@ -284,7 +303,7 @@ async function elegir(boton) {
   try {
     await caracteristica.writeValueWithResponse(Uint8Array.of(nivel));
     marcar(nivel);
-    ponerNota(`Modo ${boton.querySelector('.nombre').textContent.toLowerCase()}: vale desde el siguiente tiro.`);
+    ponerNota();
   } catch (e) {
     // Un dado con firmware anterior no conoce el modo canicas.
     ponerNota(nivel === 3 ? 'Este dado necesita actualizarse para el modo canicas.' :
@@ -298,6 +317,7 @@ async function elegir(boton) {
 
 conectar.addEventListener('click', alConectar);
 fw.boton.addEventListener('click', actualizar);
+fw.engrane.addEventListener('click', () => abrirFirmware(fw.seccion.hidden));
 for (const b of modos) b.addEventListener('click', () => elegir(b));
 revisarSoporte();
 
