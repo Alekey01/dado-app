@@ -172,6 +172,36 @@ h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line
 .barra[hidden], .boton[hidden] { display: none; }
 #fw-avance { height: 100%; width: 0; background: var(--tinta); transition: width 0.2s; }
 
+/* Probar: fuerza lo que sale al azar. Robo y amago quedan marcados hasta el siguiente tiro. */
+.pruebas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+}
+.pruebas[hidden] { display: none; }
+.pruebas .fila { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.prueba {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border: 1.5px solid var(--linea);
+  border-radius: 10px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.prueba:disabled { opacity: 0.45; cursor: default; }
+.prueba[aria-pressed="true"], .prueba.enviado { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+
 .nota[hidden] { display: none; }
 .nota { margin: 0; text-align: center; font-size: 14px; color: var(--tenue); }
 .nota.error { color: var(--error); }

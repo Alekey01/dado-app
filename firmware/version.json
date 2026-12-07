@@ -1,7 +1,7 @@
 {
-  "version": "1.1.5",
-  "archivo": "dado-1.1.5.bin",
-  "tamano": 215376,
-  "sha256": "c58e05b3a2298ad252dec35086bb73af7a106b280ec01797dbaaae5e0c63ce6d",
-  "notas": "Tiro robado: 1 de cada 10, colores invertidos"
+  "version": "1.1.6",
+  "archivo": "dado-1.1.6.bin",
+  "tamano": 215968,
+  "sha256": "b5685d42cad85037a567006bbf32cdcc4d7cac50c848d3c8ef1c92d8df61057a",
+  "notas": "Probar desde la app: robo, amago y castigo a pedido"
 }

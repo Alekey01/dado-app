@@ -1,10 +1,13 @@
 // El modo de juego del dado por Web Bluetooth (src/ble.c en el firmware) y la actualización
 // de su firmware (smp.js, con la versión publicada en firmware/version.json).
 // Característica «caos»: 1 byte, 1 normal, 2 alocado, 3 canicas (el 0, el antiguo «tranquilo», ya no).
+// Característica «prueba» (firmware 1.1.6+): 1 byte de bits, 1 robo y 2 amago en el siguiente
+// tiro, 4 castigo ya. El dado borra cada bit al cumplirlo y lo avisa por notificación.
 'use strict';
 
 const SERVICIO = 'c93e0001-d7b1-4ab6-9b5c-623fa53b3381';
 const CAOS = 'c93e0002-d7b1-4ab6-9b5c-623fa53b3381';
+const PRUEBA = 'c93e0003-d7b1-4ab6-9b5c-623fa53b3381';
 
 const $ = (s) => document.querySelector(s);
 const estado = $('#estado');
@@ -23,9 +26,13 @@ const fw = {
   boton: $('#fw-actualizar'),
 };
 fw.botonTexto = fw.boton.querySelector('span');
+const seccionPruebas = $('#pruebas');
+const pruebas = [...document.querySelectorAll('.prueba')];
 
 let dispositivo = null;
 let caracteristica = null;
+let carPrueba = null;
+let pendientes = 0;
 let smp = null;
 let ocupado = false;
 // Mientras se actualiza, la desconexión del reinicio es esperada: la atiende actualizar().
@@ -97,7 +104,59 @@ async function enlazar() {
   } catch (e) {
     smp = null;
   }
+  await enlazarPruebas(servicio);
   if (!actualizando) revisarFirmware();
+}
+
+// ---- Probar ----
+
+function marcarPruebas(v) {
+  pendientes = v;
+  for (const b of pruebas) b.setAttribute('aria-pressed', String((v & Number(b.dataset.bit)) !== 0));
+}
+
+function alCumplirPrueba(e) {
+  marcarPruebas(e.target.value.getUint8(0));
+}
+
+// Un dado anterior a la 1.1.6 no tiene la característica: no se muestra la sección.
+async function enlazarPruebas(servicio) {
+  carPrueba = null;
+  marcarPruebas(0);
+  try {
+    const c = await servicio.getCharacteristic(PRUEBA);
+    c.addEventListener('characteristicvaluechanged', alCumplirPrueba);
+    await c.startNotifications();
+    marcarPruebas((await c.readValue()).getUint8(0));
+    carPrueba = c;
+  } catch {
+    carPrueba = null;
+  }
+  mostrarPruebas();
+}
+
+function mostrarPruebas() {
+  seccionPruebas.hidden = !carPrueba || fw.seccion.hidden;
+}
+
+// Robo y amago se prenden y apagan; el castigo sale en seguida.
+async function probar(boton) {
+  if (!carPrueba || ocupado) return;
+  const bit = Number(boton.dataset.bit);
+  const v = bit === 4 ? pendientes | bit : pendientes ^ bit;
+  try {
+    await carPrueba.writeValueWithResponse(Uint8Array.of(v));
+    // El castigo no queda pendiente: el dado lo saca al instante. Solo un destello.
+    marcarPruebas(v & ~4);
+    if (bit === 4) {
+      boton.classList.add('enviado');
+      setTimeout(() => boton.classList.remove('enviado'), 800);
+    }
+    ponerNota();
+  } catch (e) {
+    ponerNota('No se pudo enviar la prueba. Revisa la conexión.', true);
+    console.error(e);
+  }
 }
 
 // ---- Firmware ----
@@ -128,6 +187,7 @@ async function versionDelDado() {
 function abrirFirmware(si) {
   fw.seccion.hidden = !si;
   fw.engrane.setAttribute('aria-expanded', String(si));
+  mostrarPruebas();
 }
 
 function ocultarFirmware() {
@@ -242,6 +302,9 @@ async function actualizar() {
 
 async function alDesconectarse() {
   caracteristica = null;
+  carPrueba = null;
+  marcarPruebas(0);
+  mostrarPruebas();
   if (smp) smp.detener();
   smp = null;
   habilitar(false);
@@ -319,6 +382,7 @@ conectar.addEventListener('click', alConectar);
 fw.boton.addEventListener('click', actualizar);
 fw.engrane.addEventListener('click', () => abrirFirmware(fw.seccion.hidden));
 for (const b of modos) b.addEventListener('click', () => elegir(b));
+for (const b of pruebas) b.addEventListener('click', () => probar(b));
 revisarSoporte();
 
 if ('serviceWorker' in navigator) {
