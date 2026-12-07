@@ -1,7 +1,7 @@
 {
-  "version": "1.1.6",
-  "archivo": "dado-1.1.6.bin",
-  "tamano": 215968,
-  "sha256": "b5685d42cad85037a567006bbf32cdcc4d7cac50c848d3c8ef1c92d8df61057a",
-  "notas": "Probar desde la app: robo, amago y castigo a pedido"
+  "version": "1.1.7",
+  "archivo": "dado-1.1.7.bin",
+  "tamano": 216208,
+  "sha256": "67ec010795c14317562f67d81b7900ce14cc3fadfe9d2229c637f9e5e6579cd0",
+  "notas": "Canicas que siguen rodando; castigo más fácil de sacar"
 }
