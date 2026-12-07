@@ -1,7 +1,7 @@
 {
-  "version": "1.1.2",
-  "archivo": "dado-1.1.2.bin",
-  "tamano": 214312,
-  "sha256": "7609f7f36c402fb08b16bc65f4844fb38cee9977765914ab740a913930208315",
-  "notas": "Canicas sin pegarse; al dejarlo plano regresan al número"
+  "version": "1.1.3",
+  "archivo": "dado-1.1.3.bin",
+  "tamano": 216320,
+  "sha256": "9f10083ebafe27a07f2401f1d3063ce5a5a883879560d9bbf85dedf26718d96c",
+  "notas": "Del castigo al tiro: los puntos salen de las letras"
 }
