@@ -22,6 +22,10 @@ El dado anuncia como «nrf_tag_dado» (antes de la 1.1.1, «Dado»). Servicio `c
 `c93e0002-d7b1-4ab6-9b5c-623fa53b3381`: 1 byte (1 normal, 2 alocado, 3 canicas), lectura y
 escritura sin emparejar. Firmware: `src/ble.c` del repo del dado.
 
+Característica `c93e0003-d7b1-4ab6-9b5c-623fa53b3381` (firmware 1.1.6+), «Probar» en el engrane:
+1 byte de bits, 1 robo y 2 amago en el siguiente tiro, 4 castigo ya. El dado borra cada bit al
+cumplirlo y avisa por notificación; escribir 0 cancela.
+
 ## Archivos
 
 - `index.html`, `estilo.css`, `app.js`: la app (sin dependencias ni compilación).
