@@ -1,7 +1,7 @@
 {
-  "version": "1.1.4",
-  "archivo": "dado-1.1.4.bin",
-  "tamano": 214152,
-  "sha256": "01897483de635d56f655a20563bc6cf2642bb7a2ace6cc1f6a8067c1a1051dc4",
-  "notas": "Castigo con anillo de tinta: aparece y se recoge en la esfera"
+  "version": "1.1.5",
+  "archivo": "dado-1.1.5.bin",
+  "tamano": 215376,
+  "sha256": "c58e05b3a2298ad252dec35086bb73af7a106b280ec01797dbaaae5e0c63ce6d",
+  "notas": "Tiro robado: 1 de cada 10, colores invertidos"
 }
