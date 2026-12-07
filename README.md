@@ -1,13 +1,12 @@
 # Dado · app del celular
 
 PWA para elegir el modo de juego del [dado e-paper del nRF54L15 TAG](https://github.com/Alekey01/epaper-dado-nrf54l15)
-por Bluetooth. El modo decide qué tan seguido el dado te engaña: forma un número y al final lo
-cambia por el resultado.
+por Bluetooth. El dado muestra el ícono del modo (los mismos de la app) a la izquierda de la figura.
 
-| Modo | Amagos |
-|---|---|
-| Normal | Nunca: el número sale directo |
-| Alocado | Uno cada 1 a 3 tiros (a veces con dos números falsos) |
+| Modo | En la app | Qué hace |
+|---|---|---|
+| Normal | Dado normal | El número sale directo |
+| Alocado | Tiros engañosos | Las bolitas van más rápido y el número cambia una vez cada 1 a 3 tiros (a veces con dos números falsos) |
 
 El dado guarda el modo y vale desde el siguiente tiro.
 
