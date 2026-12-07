@@ -29,3 +29,19 @@ escritura sin emparejar. Firmware: `src/ble.c` del repo del dado.
 - `manifest.webmanifest`, `icono*`: instalación; los íconos salen de `tools/gen_iconos.py`.
 
 GitHub Pages la publica desde `main` (raíz).
+
+## Probar en local
+
+Web Bluetooth solo funciona en https o en localhost:
+
+```sh
+python3 -m http.server 8000
+```
+
+- **Computadora** (Chrome o Edge): `http://localhost:8000`.
+- **Android**: depuración por USB y, en Chrome de la computadora, `chrome://inspect/#devices` →
+  *Port forwarding* `8000` → `localhost:8000`; luego `http://localhost:8000` en el celular.
+- **iPhone**: Bluefy necesita https; usa la versión publicada.
+
+Para ver los cambios al recargar: DevTools → Application → Service workers → *Update on reload*.
+Antes de publicar, subir `VERSION` en `sw.js`.
