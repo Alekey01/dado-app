@@ -1,5 +1,5 @@
 // El modo de juego del dado por Web Bluetooth (src/ble.c en el firmware).
-// Característica «caos»: 1 byte, 0 tranquilo, 1 normal, 2 alocado.
+// Característica «caos»: 1 byte, 1 normal, 2 alocado (el 0, el antiguo «tranquilo», ya no).
 'use strict';
 
 const SERVICIO = 'c93e0001-d7b1-4ab6-9b5c-623fa53b3381';
@@ -66,7 +66,8 @@ async function enlazar() {
   const servicio = await servidor.getPrimaryService(SERVICIO);
   caracteristica = await servicio.getCharacteristic(CAOS);
   const v = await caracteristica.readValue();
-  marcar(v.getUint8(0));
+  // Un dado con firmware anterior puede tener el 0 guardado: cuenta como normal.
+  marcar(Math.max(v.getUint8(0), 1));
   habilitar(true);
   ponerEstado('conectado', `Conectado a ${dispositivo.name || 'el dado'}`);
   ponerNota();
