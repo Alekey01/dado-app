@@ -1,7 +1,7 @@
 {
-  "version": "1.1.7",
-  "archivo": "dado-1.1.7.bin",
-  "tamano": 216208,
-  "sha256": "67ec010795c14317562f67d81b7900ce14cc3fadfe9d2229c637f9e5e6579cd0",
-  "notas": "Canicas que siguen rodando; castigo más fácil de sacar"
+  "version": "1.1.8",
+  "archivo": "dado-1.1.8.bin",
+  "tamano": 217216,
+  "sha256": "25c6be2841f316a5c30c8fdd1ebf77f486027dc87ecc315b05bcf7187ec330f3",
+  "notas": "Canicas: al agitarlo chocan y rebotan con física"
 }
