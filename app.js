@@ -1,5 +1,6 @@
-// El modo de juego del dado por Web Bluetooth (src/ble.c en el firmware).
-// Característica «caos»: 1 byte, 1 normal, 2 alocado (el 0, el antiguo «tranquilo», ya no).
+// El modo de juego del dado por Web Bluetooth (src/ble.c en el firmware) y la actualización
+// de su firmware (smp.js, con la versión publicada en firmware/version.json).
+// Característica «caos»: 1 byte, 1 normal, 2 alocado, 3 canicas (el 0, el antiguo «tranquilo», ya no).
 'use strict';
 
 const SERVICIO = 'c93e0001-d7b1-4ab6-9b5c-623fa53b3381';
@@ -13,10 +14,22 @@ const conectarTexto = conectar.querySelector('span');
 const nota = $('#nota');
 const NOTA = nota.textContent;
 const modos = [...document.querySelectorAll('.modo')];
+const fw = {
+  seccion: $('#firmware'),
+  detalle: $('#fw-detalle'),
+  barra: $('#fw-barra'),
+  avance: $('#fw-avance'),
+  boton: $('#fw-actualizar'),
+};
+fw.botonTexto = fw.boton.querySelector('span');
 
 let dispositivo = null;
 let caracteristica = null;
+let smp = null;
 let ocupado = false;
+// Mientras se actualiza, la desconexión del reinicio es esperada: la atiende actualizar().
+let actualizando = false;
+let publicado = null;
 
 function ponerEstado(cual, texto) {
   estado.dataset.estado = cual;
@@ -71,12 +84,149 @@ async function enlazar() {
   habilitar(true);
   ponerEstado('conectado', `Conectado a ${dispositivo.name || 'el dado'}`);
   ponerNota();
+  // El servicio de actualización (MCUmgr); un dado sin MCUboot no lo tiene.
+  if (smp) smp.detener();
+  smp = null;
+  try {
+    const s = await servidor.getPrimaryService(SMP.SERVICIO);
+    smp = new ClienteSmp(await s.getCharacteristic(SMP.CARACTERISTICA));
+    await smp.iniciar();
+  } catch (e) {
+    smp = null;
+  }
+  if (!actualizando) revisarFirmware();
+}
+
+// ---- Firmware ----
+
+function fwDetalle(texto, error = false) {
+  fw.detalle.textContent = texto;
+  fw.detalle.classList.toggle('error', error);
+}
+
+function fwAvance(f) {
+  fw.barra.hidden = f === null;
+  fw.avance.style.width = `${Math.round((f || 0) * 100)}%`;
+}
+
+async function versionPublicada() {
+  const r = await fetch(`firmware/version.json?t=${Date.now()}`, { cache: 'no-store' });
+  if (!r.ok) throw new Error('Sin versión publicada');
+  return r.json();
+}
+
+async function versionDelDado() {
+  const imgs = await smp.imagenes();
+  const activa = imgs.find((i) => i.active) || imgs.find((i) => i.slot === 0);
+  return activa ? { version: activa.version, confirmada: !!activa.confirmed } : null;
+}
+
+async function revisarFirmware() {
+  fw.seccion.hidden = false;
+  fw.boton.hidden = true;
+  fwAvance(null);
+  if (!smp) {
+    fwDetalle('Este dado todavía no se actualiza desde la app: necesita cargarse una vez por cable.');
+    return;
+  }
+  try {
+    fwDetalle('Revisando…');
+    const [dado, pub] = await Promise.all([versionDelDado(), versionPublicada().catch(() => null)]);
+    publicado = pub;
+    const actual = dado ? dado.version : '?';
+    if (pub && dado && compararVersion(pub.version, actual) > 0) {
+      fwDetalle(`Versión ${actual}. Hay una nueva: ${pub.version}${pub.notas ? ` · ${pub.notas}` : ''}`);
+      fw.botonTexto.textContent = `Actualizar a ${pub.version}`;
+      fw.boton.hidden = false;
+    } else {
+      fwDetalle(`Versión ${actual}: al día`);
+    }
+  } catch (e) {
+    console.error(e);
+    fwDetalle('No se pudo leer la versión del dado', true);
+  }
+}
+
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function actualizar() {
+  if (!smp || !publicado || ocupado) return;
+  const pub = publicado;
+  ocupado = actualizando = true;
+  fw.boton.hidden = true;
+  habilitar(false);
+  conectar.disabled = true;
+  try {
+    fwDetalle('Descargando la versión nueva…');
+    fwAvance(0);
+    const r = await fetch(`firmware/${pub.archivo}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('No se pudo descargar el firmware');
+    const imagen = new Uint8Array(await r.arrayBuffer());
+    if (pub.tamano && imagen.length !== pub.tamano) throw new Error('El archivo llegó incompleto');
+    if (pub.sha256 && crypto.subtle) {
+      const h = new Uint8Array(await crypto.subtle.digest('SHA-256', imagen));
+      const hex = [...h].map((b) => b.toString(16).padStart(2, '0')).join('');
+      if (hex !== pub.sha256) throw new Error('El archivo descargado no coincide');
+    }
+
+    const t0 = Date.now();
+    await smp.subir(imagen, (f) => {
+      fwAvance(f);
+      fwDetalle(`Enviando al dado… ${Math.round(f * 100)} %`);
+    });
+    console.log(`Subida en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+
+    // La imagen recién subida (en el segundo espacio) a prueba en el próximo arranque.
+    const imgs = await smp.imagenes();
+    const nueva = imgs.find((i) => i.slot === 1);
+    if (!nueva || !nueva.hash) throw new Error('El dado no tiene la imagen nueva');
+    await smp.probar(nueva.hash);
+
+    fwDetalle('Reiniciando el dado con la versión nueva…');
+    fwAvance(1);
+    await smp.reiniciar();
+    smp.detener();
+    smp = null;
+
+    // Vuelve a conectarse: MCUboot instala la imagen y el dado arranca (unos segundos).
+    await dormir(4000);
+    let dado = null;
+    for (const fin = Date.now() + 90000; Date.now() < fin;) {
+      try {
+        if (!dispositivo.gatt.connected) await enlazar();
+        if (smp) dado = await versionDelDado();
+        if (dado && compararVersion(dado.version, pub.version) === 0 && dado.confirmada) break;
+      } catch {
+        // Todavía arrancando.
+      }
+      await dormir(3000);
+    }
+    if (!dado) throw new Error('El dado no volvió a conectarse');
+    if (compararVersion(dado.version, pub.version) !== 0) {
+      throw new Error(`El dado sigue en la versión ${dado.version}`);
+    }
+    if (!dado.confirmada) throw new Error('El dado no confirmó la versión nueva');
+    fwAvance(null);
+    fwDetalle(`Listo: versión ${dado.version}`);
+    ponerNota('El dado se actualizó.');
+  } catch (e) {
+    console.error(e);
+    fwAvance(null);
+    fwDetalle(`No se pudo actualizar: ${e.message}. El dado sigue con su versión anterior.`, true);
+    fw.boton.hidden = !smp;
+  } finally {
+    ocupado = actualizando = false;
+    conectar.disabled = false;
+    if (dispositivo && dispositivo.gatt.connected) habilitar(true);
+  }
 }
 
 async function alDesconectarse() {
   caracteristica = null;
+  if (smp) smp.detener();
+  smp = null;
   habilitar(false);
-  if (!dispositivo) return;
+  if (!dispositivo || actualizando) return;
   // Se cortó solo (lejos, dado reiniciado): un intento de volver.
   ponerEstado('buscando', 'Se perdió la conexión, reintentando…');
   try {
@@ -93,6 +243,7 @@ async function alConectar() {
     dispositivo = null;
     d.gatt.disconnect();
     marcar(-1);
+    fw.seccion.hidden = true;
     ponerEstado('', 'Sin conectar');
     return;
   }
@@ -103,7 +254,7 @@ async function alConectar() {
       ponerEstado('buscando', 'Elige el dado en la lista…');
       dispositivo = await navigator.bluetooth.requestDevice({
         filters: [{ services: [SERVICIO] }, { namePrefix: 'Dado' }],
-        optionalServices: [SERVICIO],
+        optionalServices: [SERVICIO, SMP.SERVICIO],
       });
       dispositivo.addEventListener('gattserverdisconnected', alDesconectarse);
     }
@@ -134,7 +285,9 @@ async function elegir(boton) {
     marcar(nivel);
     ponerNota(`Modo ${boton.querySelector('.nombre').textContent.toLowerCase()}: vale desde el siguiente tiro.`);
   } catch (e) {
-    ponerNota('No se pudo cambiar el modo. Revisa la conexión.', true);
+    // Un dado con firmware anterior no conoce el modo canicas.
+    ponerNota(nivel === 3 ? 'Este dado necesita actualizarse para el modo canicas.' :
+      'No se pudo cambiar el modo. Revisa la conexión.', true);
     console.error(e);
   } finally {
     boton.classList.remove('enviando');
@@ -143,6 +296,7 @@ async function elegir(boton) {
 }
 
 conectar.addEventListener('click', alConectar);
+fw.boton.addEventListener('click', actualizar);
 for (const b of modos) b.addEventListener('click', () => elegir(b));
 revisarSoporte();
 

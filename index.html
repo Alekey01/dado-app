@@ -50,10 +50,32 @@
       <span class="detalle">Tiros engañosos</span>
       <svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
     </button>
+    <button class="modo" data-nivel="3" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/></svg>
+      <span class="nombre">Canicas</span>
+      <span class="detalle">Inclínalo y los puntos ruedan</span>
+      <svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+    </button>
+  </section>
+
+  <section class="firmware" id="firmware" hidden>
+    <div class="fw-fila">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
+      <div class="fw-texto">
+        <span class="fw-titulo">Firmware del dado</span>
+        <span class="fw-detalle" id="fw-detalle">Revisando…</span>
+      </div>
+    </div>
+    <div class="barra" id="fw-barra" hidden><div id="fw-avance"></div></div>
+    <button id="fw-actualizar" class="boton" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+      <span>Actualizar</span>
+    </button>
   </section>
 
   <p class="nota" id="nota">El dado muestra el ícono del modo. Vale desde el siguiente tiro y lo recuerda.</p>
 </main>
+<script src="smp.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

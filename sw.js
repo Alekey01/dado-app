@@ -1,10 +1,11 @@
 // La app funciona sin internet: se guarda completa al instalarla.
 // Cambia VERSION al modificar cualquier archivo de app/.
-const VERSION = 'dado-v4';
+const VERSION = 'dado-v5';
 const ARCHIVOS = [
   './',
   'index.html',
   'estilo.css',
+  'smp.js',
   'app.js',
   'manifest.webmanifest',
   'icono.svg',
@@ -27,6 +28,8 @@ self.addEventListener('activate', (e) => {
 // Primero la red (así llegan los cambios); sin red, lo guardado.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  // El firmware y su versión, siempre de la red: no se guardan.
+  if (new URL(e.request.url).pathname.includes('/firmware/')) return;
   e.respondWith(
     fetch(e.request)
       .then((r) => {

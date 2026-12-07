@@ -7,6 +7,7 @@ por Bluetooth. El dado muestra el ícono del modo (los mismos de la app) a la iz
 |---|---|---|
 | Normal | Dado normal | El número sale directo |
 | Alocado | Tiros engañosos | Las bolitas van más rápido y el número cambia una vez cada 1 a 3 tiros (a veces con dos números falsos) |
+| Canicas | Inclínalo y los puntos ruedan | Al inclinarlo, los puntos del número ruedan como canicas viscosas; quedan donde se detienen |
 
 El dado guarda el modo y vale desde el siguiente tiro.
 
@@ -18,7 +19,7 @@ El dado guarda el modo y vale desde el siguiente tiro.
 ## Cómo habla con el dado
 
 El dado anuncia como «Dado». Servicio `c93e0001-d7b1-4ab6-9b5c-623fa53b3381`, característica
-`c93e0002-d7b1-4ab6-9b5c-623fa53b3381`: 1 byte (1 normal, 2 alocado), lectura y
+`c93e0002-d7b1-4ab6-9b5c-623fa53b3381`: 1 byte (1 normal, 2 alocado, 3 canicas), lectura y
 escritura sin emparejar. Firmware: `src/ble.c` del repo del dado.
 
 ## Archivos
