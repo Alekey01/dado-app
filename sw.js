@@ -1,6 +1,6 @@
 // La app funciona sin internet: se guarda completa al instalarla.
 // Cambia VERSION al modificar cualquier archivo de app/.
-const VERSION = 'dado-v8';
+const VERSION = 'dado-v9';
 const ARCHIVOS = [
   './',
   'index.html',

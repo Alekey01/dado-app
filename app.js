@@ -83,28 +83,69 @@ function revisarSoporte() {
   return false;
 }
 
+// Una promesa que no responde (connect() en Android puede quedarse colgado) se da por fallida.
+function conTiempo(promesa, ms) {
+  let reloj;
+  const tarde = new Promise((_, no) => {
+    reloj = setTimeout(() => no(new Error('El dado no respondió')), ms);
+  });
+  return Promise.race([promesa, tarde]).finally(() => clearTimeout(reloj));
+}
+
+// Conectado y con el servicio listo (no basta gatt.connected: puede quedar a medias).
+function enlazado() {
+  return !!(dispositivo && dispositivo.gatt.connected && caracteristica);
+}
+
+// Conecta y lee el modo; si algo falla, corta la conexión a medias para poder reintentar.
 async function enlazar() {
+  const d = dispositivo;
+  if (!d) throw new Error('Sin dado');
   ponerEstado('buscando', 'Conectando…');
-  const servidor = await dispositivo.gatt.connect();
-  const servicio = await servidor.getPrimaryService(SERVICIO);
-  caracteristica = await servicio.getCharacteristic(CAOS);
-  const v = await caracteristica.readValue();
+  try {
+    await conTiempo(enlazarServicio(d), 10000);
+    // Mientras tanto eligieron otro o desconectaron: esta conexión ya no sirve.
+    if (d !== dispositivo) throw new Error('Conexión cancelada');
+  } catch (e) {
+    if (d === dispositivo) caracteristica = null;
+    if (d.gatt.connected) d.gatt.disconnect();
+    throw e;
+  }
+  ponerEstado('conectado', `Conectado a ${d.name || 'el dado'}`);
+  ponerNota();
+  await enlazarExtras();
+}
+
+let servidor = null;
+let servicio = null;
+
+async function enlazarServicio(d) {
+  const sv = await d.gatt.connect();
+  const sc = await sv.getPrimaryService(SERVICIO);
+  const c = await sc.getCharacteristic(CAOS);
+  const v = await c.readValue();
+  if (d !== dispositivo) return;
+  servidor = sv;
+  servicio = sc;
+  caracteristica = c;
   // Un dado con firmware anterior puede tener el 0 guardado: cuenta como normal.
   marcar(Math.max(v.getUint8(0), 1));
   habilitar(true);
-  ponerEstado('conectado', `Conectado a ${dispositivo.name || 'el dado'}`);
-  ponerNota();
+}
+
+// Lo opcional: actualización y pruebas. Si falla, el dado igual queda conectado.
+async function enlazarExtras() {
   // El servicio de actualización (MCUmgr); un dado sin MCUboot no lo tiene.
   if (smp) smp.detener();
   smp = null;
   try {
-    const s = await servidor.getPrimaryService(SMP.SERVICIO);
+    const s = await conTiempo(servidor.getPrimaryService(SMP.SERVICIO), 8000);
     smp = new ClienteSmp(await s.getCharacteristic(SMP.CARACTERISTICA));
-    await smp.iniciar();
+    await conTiempo(smp.iniciar(), 8000);
   } catch (e) {
     smp = null;
   }
-  await enlazarPruebas(servicio);
+  await conTiempo(enlazarPruebas(servicio), 8000).catch(() => {});
   if (!actualizando) revisarFirmware();
 }
 
@@ -300,7 +341,7 @@ async function actualizar() {
   }
 }
 
-async function alDesconectarse() {
+function limpiarConexion() {
   caracteristica = null;
   carPrueba = null;
   marcarPruebas(0);
@@ -308,39 +349,88 @@ async function alDesconectarse() {
   if (smp) smp.detener();
   smp = null;
   habilitar(false);
-  if (!dispositivo || actualizando) return;
-  // Se cortó solo (lejos, dado reiniciado): un intento de volver.
-  ponerEstado('buscando', 'Se perdió la conexión, reintentando…');
+}
+
+// Reconexión sola tras un corte (dado reiniciado, lejos, la app en segundo plano): reintenta
+// cada pocos segundos hasta RECONEXION_MS. Cada vuelta nueva o el botón cancela la anterior.
+const RECONEXION_MS = 60000;
+let vuelta = 0;
+let reconectando = false;
+
+async function reconectar() {
+  if (reconectando || !dispositivo || actualizando) return;
+  const yo = ++vuelta;
+  const d = dispositivo;
+  reconectando = true;
   try {
-    await enlazar();
-  } catch {
-    ponerEstado('error', 'Sin conexión con el dado');
+    for (const fin = Date.now() + RECONEXION_MS; Date.now() < fin;) {
+      if (yo !== vuelta || d !== dispositivo) return;
+      try {
+        await enlazar();
+        return;
+      } catch (e) {
+        if (yo !== vuelta || d !== dispositivo) return;
+        ponerEstado('buscando', 'Se perdió la conexión, reintentando…');
+        await dormir(2500);
+      }
+    }
+    if (yo === vuelta) {
+      ponerEstado('error', 'Sin conexión con el dado');
+      ponerNota('Toca «Conectar al dado» para buscarlo de nuevo.');
+    }
+  } finally {
+    if (yo === vuelta) reconectando = false;
   }
+}
+
+function cancelarReconexion() {
+  vuelta++;
+  reconectando = false;
+}
+
+function alDesconectarse() {
+  limpiarConexion();
+  if (!dispositivo || actualizando) return;
+  ponerEstado('buscando', 'Se perdió la conexión, reintentando…');
+  reconectar();
+}
+
+function desconectar() {
+  cancelarReconexion();
+  const d = dispositivo;
+  dispositivo = null;
+  limpiarConexion();
+  if (d) {
+    d.removeEventListener('gattserverdisconnected', alDesconectarse);
+    if (d.gatt.connected) d.gatt.disconnect();
+  }
+  marcar(-1);
+  ocultarFirmware();
 }
 
 async function alConectar() {
   if (ocupado) return;
-  if (dispositivo && dispositivo.gatt.connected) {
-    const d = dispositivo;
-    dispositivo = null;
-    d.gatt.disconnect();
-    marcar(-1);
-    ocultarFirmware();
+  if (enlazado()) {
+    desconectar();
     ponerEstado('', 'Sin conectar');
     return;
   }
+  // Sin conexión (o a medias, o reintentando): siempre desde la lista, que no se atora con
+  // una conexión vieja. requestDevice va primero: necesita el toque recién hecho.
+  desconectar();
   ocupado = true;
   conectar.disabled = true;
   try {
-    if (!dispositivo) {
-      ponerEstado('buscando', 'Elige el dado en la lista…');
-      dispositivo = await navigator.bluetooth.requestDevice({
-        // «nrf_tag_dado» desde la 1.1.1; «Dado» en las anteriores.
-        filters: [{ services: [SERVICIO] }, { namePrefix: 'nrf_tag_dado' }, { namePrefix: 'Dado' }],
-        optionalServices: [SERVICIO, SMP.SERVICIO],
-      });
-      dispositivo.addEventListener('gattserverdisconnected', alDesconectarse);
-    }
+    ponerEstado('buscando', 'Elige el dado en la lista…');
+    const d = await navigator.bluetooth.requestDevice({
+      // «nrf_tag_dado» desde la 1.1.1; «Dado» en las anteriores.
+      filters: [{ services: [SERVICIO] }, { namePrefix: 'nrf_tag_dado' }, { namePrefix: 'Dado' }],
+      optionalServices: [SERVICIO, SMP.SERVICIO],
+    });
+    // Elegir el mismo dado da el mismo objeto: un solo aviso de desconexión.
+    d.removeEventListener('gattserverdisconnected', alDesconectarse);
+    d.addEventListener('gattserverdisconnected', alDesconectarse);
+    dispositivo = d;
     await enlazar();
   } catch (e) {
     if (e && e.name === 'NotFoundError') {
@@ -351,12 +441,19 @@ async function alConectar() {
       ponerNota('Acerca el celular al dado y vuelve a intentar. Si no aparece, agítalo para despertarlo.', true);
       console.error(e);
     }
-    if (dispositivo && !dispositivo.gatt.connected) dispositivo = null;
+    desconectar();
   } finally {
     ocupado = false;
     conectar.disabled = false;
   }
 }
+
+// Al volver a la app (el celular corta el Bluetooth de las pestañas en segundo plano).
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && dispositivo && !enlazado() && !ocupado) {
+    reconectar();
+  }
+});
 
 async function elegir(boton) {
   if (!caracteristica || ocupado) return;
