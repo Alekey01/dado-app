@@ -1,7 +1,7 @@
 {
-  "version": "1.1.9",
-  "archivo": "dado-1.1.9.bin",
-  "tamano": 217704,
-  "sha256": "730d7b56a2e7dfb46fe6a350bca622f22bcecaea81af146e0a9222244ae108c5",
-  "notas": "20 castigos"
+  "version": "1.1.10",
+  "archivo": "dado-1.1.10.bin",
+  "tamano": 219696,
+  "sha256": "30028416980ef8a9926b5f9315cd60b7a05c42039479195242530d463291496b",
+  "notas": "Espera entre tiros (1.5 s, 5 s si te roban) y reinicio solo si se traba"
 }
