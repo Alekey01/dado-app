@@ -1,7 +1,7 @@
 {
-  "version": "1.1.8",
-  "archivo": "dado-1.1.8.bin",
-  "tamano": 217216,
-  "sha256": "25c6be2841f316a5c30c8fdd1ebf77f486027dc87ecc315b05bcf7187ec330f3",
-  "notas": "Canicas: al agitarlo chocan y rebotan con física"
+  "version": "1.1.9",
+  "archivo": "dado-1.1.9.bin",
+  "tamano": 217704,
+  "sha256": "730d7b56a2e7dfb46fe6a350bca622f22bcecaea81af146e0a9222244ae108c5",
+  "notas": "20 castigos"
 }
