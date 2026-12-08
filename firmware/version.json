@@ -1,7 +1,7 @@
 {
-  "version": "1.1.11",
-  "archivo": "dado-1.1.11.bin",
-  "tamano": 219020,
-  "sha256": "6bcb3b78c7743cb11718bb5f58e999d93a8a5cc91db324aacf762edc12958d57",
-  "notas": "Castigos del juego de mesa con probabilidades"
+  "version": "1.1.12",
+  "archivo": "dado-1.1.12.bin",
+  "tamano": 219212,
+  "sha256": "2a9cce348b0f3e11111b46c6c081c4f0c98fffeda5498c689aa2457806a1a2e3",
+  "notas": "El castigo se pinta más despacio y las letras alcanzan a aparecer"
 }
