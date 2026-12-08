@@ -1,7 +1,7 @@
 {
-  "version": "1.1.12",
-  "archivo": "dado-1.1.12.bin",
-  "tamano": 219212,
-  "sha256": "2a9cce348b0f3e11111b46c6c081c4f0c98fffeda5498c689aa2457806a1a2e3",
-  "notas": "El castigo se pinta más despacio y las letras alcanzan a aparecer"
+  "version": "1.1.13",
+  "archivo": "dado-1.1.13.bin",
+  "tamano": 221392,
+  "sha256": "e6a63ac1551bb72167e39d396ab8927adecb0856bf30260b741616cfd7872426",
+  "notas": "Castigo: bola que tiembla boca abajo y explosión al voltearlo"
 }
