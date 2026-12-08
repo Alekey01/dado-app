@@ -1,7 +1,7 @@
 {
-  "version": "1.1.13",
-  "archivo": "dado-1.1.13.bin",
-  "tamano": 221392,
-  "sha256": "e6a63ac1551bb72167e39d396ab8927adecb0856bf30260b741616cfd7872426",
-  "notas": "Castigo: bola que tiembla boca abajo y explosión al voltearlo"
+  "version": "1.1.14",
+  "archivo": "dado-1.1.14.bin",
+  "tamano": 227276,
+  "sha256": "0556d5b0cf7925b85f0c014d4064264a7814e4f027eca102f8b853ab973874d1",
+  "notas": "Nivel de batería en la app"
 }

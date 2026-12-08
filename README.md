@@ -26,6 +26,11 @@ Característica `c93e0003-d7b1-4ab6-9b5c-623fa53b3381` (firmware 1.1.6+), «Prob
 1 byte de bits, 1 robo y 2 amago en el siguiente tiro, 4 castigo ya. El dado borra cada bit al
 cumplirlo y avisa por notificación; escribir 0 cancela.
 
+Característica `c93e0004-d7b1-4ab6-9b5c-623fa53b3381` (firmware 1.1.14+): la pila, 2 bytes con los
+milivoltios (little endian), lectura y notificación cada vez que el dado la mide (cada 30 s en
+reposo). La app la muestra en por ciento con la tabla de una CR2032 (la misma del firmware) y avisa
+por debajo del 20 %. El dado también tiene el servicio de batería estándar (0x180F).
+
 ## Archivos
 
 - `index.html`, `estilo.css`, `app.js`: la app (sin dependencias ni compilación).

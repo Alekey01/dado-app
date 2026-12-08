@@ -8,6 +8,8 @@
 const SERVICIO = 'c93e0001-d7b1-4ab6-9b5c-623fa53b3381';
 const CAOS = 'c93e0002-d7b1-4ab6-9b5c-623fa53b3381';
 const PRUEBA = 'c93e0003-d7b1-4ab6-9b5c-623fa53b3381';
+// La pila (firmware 1.1.14+): 2 bytes, milivoltios; se notifica cada vez que el dado la mide.
+const BATERIA = 'c93e0004-d7b1-4ab6-9b5c-623fa53b3381';
 
 const $ = (s) => document.querySelector(s);
 const estado = $('#estado');
@@ -32,6 +34,7 @@ const pruebas = [...document.querySelectorAll('.prueba')];
 let dispositivo = null;
 let caracteristica = null;
 let carPrueba = null;
+let carBateria = null;
 let pendientes = 0;
 let smp = null;
 let ocupado = false;
@@ -146,7 +149,70 @@ async function enlazarExtras() {
     smp = null;
   }
   await conTiempo(enlazarPruebas(servicio), 8000).catch(() => {});
+  await conTiempo(enlazarBateria(servicio), 8000).catch(() => {});
   if (!actualizando) revisarFirmware();
+}
+
+// ---- Batería ----
+
+// CR2032 genérica, la misma tabla que el firmware (src/bateria_tabla.c): mV para 0, 10, … 100 %.
+const TABLA_PILA = [2400, 2700, 2750, 2800, 2850, 2880, 2900, 2920, 2950, 2980, 3000];
+const PILA_BAJA = 20;
+
+function porCiento(mv) {
+  if (mv <= TABLA_PILA[0]) return 0;
+  for (let i = 1; i < TABLA_PILA.length; i++) {
+    if (mv < TABLA_PILA[i]) {
+      return Math.floor((i - 1) * 10 + (mv - TABLA_PILA[i - 1]) * 10 / (TABLA_PILA[i] - TABLA_PILA[i - 1]));
+    }
+  }
+  return 100;
+}
+
+const ICONOS_PILA = {
+  llena: '<path d="M10 10v4"/><path d="M14 10v4"/><path d="M22 14v-4"/><path d="M6 10v4"/><rect x="2" y="6" width="16" height="12" rx="2"/>',
+  media: '<path d="M10 14v-4"/><path d="M22 14v-4"/><path d="M6 14v-4"/><rect x="2" y="6" width="16" height="12" rx="2"/>',
+  poca: '<path d="M22 14v-4"/><path d="M6 14v-4"/><rect x="2" y="6" width="16" height="12" rx="2"/>',
+  aviso: '<path d="M10 16h.01"/><path d="M10 8v4"/><path d="M14 6h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/><path d="M22 14v-4"/><path d="M6 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2"/>',
+};
+
+function mostrarBateria(mv) {
+  const caja = $('#bateria');
+  if (!mv) {
+    caja.hidden = true;
+    return;
+  }
+  const pc = porCiento(mv);
+  const baja = pc < PILA_BAJA;
+  $('#bateria-icono').innerHTML = baja ? ICONOS_PILA.aviso : pc >= 70 ? ICONOS_PILA.llena :
+    pc >= 40 ? ICONOS_PILA.media : ICONOS_PILA.poca;
+  $('#bateria-texto').textContent = `${pc} %`;
+  caja.title = `Pila: ${(mv / 1000).toFixed(2)} V`;
+  caja.setAttribute('aria-label', `Batería ${pc} %, ${(mv / 1000).toFixed(2)} V`);
+  caja.classList.toggle('baja', baja);
+  caja.hidden = false;
+  if (baja) {
+    ponerNota(`Pila baja (${(mv / 1000).toFixed(2)} V): cámbiala por una CR2032 nueva. Con la pila gastada el dado puede trabarse o reiniciarse.`, true);
+  }
+}
+
+function alMedirBateria(e) {
+  mostrarBateria(e.target.value.getUint16(0, true));
+}
+
+// Un dado anterior a la 1.1.14 no la tiene: no se muestra.
+async function enlazarBateria(servicio) {
+  carBateria = null;
+  mostrarBateria(0);
+  try {
+    const c = await servicio.getCharacteristic(BATERIA);
+    c.addEventListener('characteristicvaluechanged', alMedirBateria);
+    await c.startNotifications();
+    mostrarBateria((await c.readValue()).getUint16(0, true));
+    carBateria = c;
+  } catch {
+    carBateria = null;
+  }
 }
 
 // ---- Probar ----
@@ -344,6 +410,8 @@ async function actualizar() {
 function limpiarConexion() {
   caracteristica = null;
   carPrueba = null;
+  carBateria = null;
+  mostrarBateria(0);
   marcarPruebas(0);
   mostrarPruebas();
   if (smp) smp.detener();

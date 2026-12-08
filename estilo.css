@@ -80,6 +80,21 @@ h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line
 .estado[data-estado="error"] { color: var(--error); }
 .estado[data-estado="error"] .punto { border-color: var(--error); }
 
+/* La pila del dado, a la derecha del estado. Baja: en rojo. */
+.bateria {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+}
+.bateria[hidden] { display: none; }
+.bateria.baja { color: var(--error); }
+.bateria svg { width: 22px; height: 22px; }
+
 @keyframes latido { 50% { background: var(--tinta); } }
 
 .boton {
