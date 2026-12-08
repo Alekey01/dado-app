@@ -1,7 +1,7 @@
 {
-  "version": "1.1.10",
-  "archivo": "dado-1.1.10.bin",
-  "tamano": 219696,
-  "sha256": "30028416980ef8a9926b5f9315cd60b7a05c42039479195242530d463291496b",
-  "notas": "Espera entre tiros (1.5 s, 5 s si te roban) y reinicio solo si se traba"
+  "version": "1.1.11",
+  "archivo": "dado-1.1.11.bin",
+  "tamano": 219020,
+  "sha256": "6bcb3b78c7743cb11718bb5f58e999d93a8a5cc91db324aacf762edc12958d57",
+  "notas": "Castigos del juego de mesa con probabilidades"
 }
