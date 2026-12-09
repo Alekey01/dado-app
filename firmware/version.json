@@ -1,7 +1,7 @@
 {
-  "version": "1.1.19",
-  "archivo": "dado-1.1.19.bin",
+  "version": "1.1.20",
+  "archivo": "dado-1.1.20.bin",
   "tamano": 228896,
-  "sha256": "7a8a2cbe0b2ac85bdba0d51e4970b7efe4c8a79289d52ef0d1ec87fd7a834f57",
-  "notas": "Menos consumo: la pantalla apaga sus voltajes a los 3 s quieta y el dado duerme al minuto y medio"
+  "sha256": "80a065a5d37e6ed83d02af59868a8bfce48f2c35292def0b5e7e4acca2aed945",
+  "notas": "El dado duerme a los 20 s sin moverlo"
 }
