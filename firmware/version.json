@@ -1,7 +1,7 @@
 {
-  "version": "1.1.16",
-  "archivo": "dado-1.1.16.bin",
-  "tamano": 227836,
-  "sha256": "e19e077d0826d88ce2b504fb23d5b74b43fc6b723f79188af85375fa19b0f9ef",
-  "notas": "El castigo sale con una vuelta completa (360°) y explota al parar; TAG con la pila hacia abajo; refresco completo al robar el tiro"
+  "version": "1.1.18",
+  "archivo": "dado-1.1.18.bin",
+  "tamano": 228596,
+  "sha256": "254c98fd51f87fdb7a690d71237b6b65f161c55fcf88d4ae8e2e1977dc883d77",
+  "notas": "Bluetooth que gasta menos: anuncio rápido 30 s al despertar, nada en reposo, conexión lenta y -8 dBm; el castigo sale con una vuelta de 300° y el giro gana al tiro"
 }
