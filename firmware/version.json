@@ -1,7 +1,7 @@
 {
-  "version": "1.1.15",
-  "archivo": "dado-1.1.15.bin",
-  "tamano": 227260,
-  "sha256": "6aa89805f92d59e080390b5be6490323f6262d6541ef022f5725333ccd047a9b",
-  "notas": "LED apagado; batería bien desde la primera medida"
+  "version": "1.1.16",
+  "archivo": "dado-1.1.16.bin",
+  "tamano": 227836,
+  "sha256": "e19e077d0826d88ce2b504fb23d5b74b43fc6b723f79188af85375fa19b0f9ef",
+  "notas": "El castigo sale con una vuelta completa (360°) y explota al parar; TAG con la pila hacia abajo; refresco completo al robar el tiro"
 }
