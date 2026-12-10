@@ -1,7 +1,7 @@
 {
-  "version": "1.1.20",
-  "archivo": "dado-1.1.20.bin",
+  "version": "1.1.21",
+  "archivo": "dado-1.1.21.bin",
   "tamano": 228896,
-  "sha256": "80a065a5d37e6ed83d02af59868a8bfce48f2c35292def0b5e7e4acca2aed945",
-  "notas": "El dado duerme a los 20 s sin moverlo"
+  "sha256": "0076f9fce6ffd7e9f871c040273d12c0627b3e52e95de33bff9409a52c3ad530",
+  "notas": "Modo canicas al derecho: los puntos ruedan hacia donde inclinas el dado"
 }
