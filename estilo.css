@@ -214,6 +214,8 @@ h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line
   font-weight: 700;
   cursor: pointer;
 }
+.prueba.ancha { grid-column: 1 / -1; }
+.prueba[hidden] { display: none; }
 .prueba:disabled { opacity: 0.45; cursor: default; }
 .prueba[aria-pressed="true"], .prueba.enviado { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
 

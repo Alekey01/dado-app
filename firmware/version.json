@@ -1,7 +1,7 @@
 {
-  "version": "1.1.23",
-  "archivo": "dado-1.1.23.bin",
-  "tamano": 229044,
-  "sha256": "4b17c0c4d2d6db4a6843ebae2b8dcac3db1b21d6ddb13e82c7973d5b049f178e",
-  "notas": "Los puntos ya no se mueven solos después del tiro"
+  "version": "1.1.24",
+  "archivo": "dado-1.1.24.bin",
+  "tamano": 232232,
+  "sha256": "f79b8dff4d5e6fdeb3eb167061643a01e608202410f94a287e725c2bc01ef26d",
+  "notas": "Mano de dios con su propia animación y los puntos en fila al dormir"
 }

@@ -2,7 +2,7 @@
 // de su firmware (smp.js, con la versión publicada en firmware/version.json).
 // Característica «caos»: 1 byte, 1 normal, 2 alocado, 3 canicas (el 0, el antiguo «tranquilo», ya no).
 // Característica «prueba» (firmware 1.1.6+): 1 byte de bits, 1 robo y 2 amago en el siguiente
-// tiro, 4 castigo ya. El dado borra cada bit al cumplirlo y lo avisa por notificación.
+// tiro, 4 castigo ya, 8 «Mano de dios» ya (1.1.24+). El dado borra cada bit al cumplirlo y lo avisa por notificación.
 'use strict';
 
 const SERVICIO = 'c93e0001-d7b1-4ab6-9b5c-623fa53b3381';
@@ -10,6 +10,10 @@ const CAOS = 'c93e0002-d7b1-4ab6-9b5c-623fa53b3381';
 const PRUEBA = 'c93e0003-d7b1-4ab6-9b5c-623fa53b3381';
 // La pila (firmware 1.1.14+): 2 bytes, milivoltios; se notifica cada vez que el dado la mide.
 const BATERIA = 'c93e0004-d7b1-4ab6-9b5c-623fa53b3381';
+
+// Los bits que el dado cumple al instante: no quedan pendientes.
+const AL_INSTANTE = 4 | 8;
+const VERSION_MANO = '1.1.24';
 
 const $ = (s) => document.querySelector(s);
 const estado = $('#estado');
@@ -229,6 +233,7 @@ function alCumplirPrueba(e) {
 // Un dado anterior a la 1.1.6 no tiene la característica: no se muestra la sección.
 async function enlazarPruebas(servicio) {
   carPrueba = null;
+  mostrarMano(null);
   marcarPruebas(0);
   try {
     const c = await servicio.getCharacteristic(PRUEBA);
@@ -242,6 +247,11 @@ async function enlazarPruebas(servicio) {
   mostrarPruebas();
 }
 
+// Un dado anterior rechaza el bit de «Mano de dios»: el botón sale solo si su versión lo tiene.
+function mostrarMano(version) {
+  $('#prueba-mano').hidden = !version || compararVersion(version, VERSION_MANO) < 0;
+}
+
 function mostrarPruebas() {
   seccionPruebas.hidden = !carPrueba || fw.seccion.hidden;
 }
@@ -250,12 +260,13 @@ function mostrarPruebas() {
 async function probar(boton) {
   if (!carPrueba || ocupado) return;
   const bit = Number(boton.dataset.bit);
-  const v = bit === 4 ? pendientes | bit : pendientes ^ bit;
+  const alInstante = (bit & AL_INSTANTE) !== 0;
+  const v = alInstante ? pendientes | bit : pendientes ^ bit;
   try {
     await carPrueba.writeValueWithResponse(Uint8Array.of(v));
     // El castigo no queda pendiente: el dado lo saca al instante. Solo un destello.
-    marcarPruebas(v & ~4);
-    if (bit === 4) {
+    marcarPruebas(v & ~AL_INSTANTE);
+    if (alInstante) {
       boton.classList.add('enviado');
       setTimeout(() => boton.classList.remove('enviado'), 800);
     }
@@ -317,6 +328,7 @@ async function revisarFirmware() {
     const [dado, pub] = await Promise.all([versionDelDado(), versionPublicada().catch(() => null)]);
     publicado = pub;
     const actual = dado ? dado.version : '?';
+    mostrarMano(dado && dado.version);
     if (pub && dado && compararVersion(pub.version, actual) > 0) {
       fwDetalle(`Versión ${actual}`);
       fw.botonTexto.textContent = `Actualizar a ${pub.version}`;
@@ -393,6 +405,7 @@ async function actualizar() {
     }
     if (!dado.confirmada) throw new Error('El dado no confirmó la versión nueva');
     fwAvance(null);
+    mostrarMano(dado.version);
     fwDetalle(`Versión ${dado.version}`);
   } catch (e) {
     console.error(e);
