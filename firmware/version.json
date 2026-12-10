@@ -1,7 +1,7 @@
 {
-  "version": "1.1.22",
-  "archivo": "dado-1.1.22.bin",
-  "tamano": 228916,
-  "sha256": "5a8aa36f6eaa7984a0a54dc5af9ca715445e8b782737e507273ca984e2954d8a",
-  "notas": "Castigo nuevo: Ruleta rusa (10 %); Tiro en reversa baja a 34 %"
+  "version": "1.1.23",
+  "archivo": "dado-1.1.23.bin",
+  "tamano": 229044,
+  "sha256": "4b17c0c4d2d6db4a6843ebae2b8dcac3db1b21d6ddb13e82c7973d5b049f178e",
+  "notas": "Los puntos ya no se mueven solos después del tiro"
 }
