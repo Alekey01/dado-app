@@ -1,7 +1,7 @@
 {
-  "version": "1.1.21",
-  "archivo": "dado-1.1.21.bin",
-  "tamano": 228896,
-  "sha256": "0076f9fce6ffd7e9f871c040273d12c0627b3e52e95de33bff9409a52c3ad530",
-  "notas": "Modo canicas al derecho: los puntos ruedan hacia donde inclinas el dado"
+  "version": "1.1.22",
+  "archivo": "dado-1.1.22.bin",
+  "tamano": 228916,
+  "sha256": "5a8aa36f6eaa7984a0a54dc5af9ca715445e8b782737e507273ca984e2954d8a",
+  "notas": "Castigo nuevo: Ruleta rusa (10 %); Tiro en reversa baja a 34 %"
 }
